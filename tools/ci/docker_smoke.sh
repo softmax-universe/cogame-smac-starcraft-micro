@@ -249,7 +249,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "id": "msg_smoke",
             "type": "message",
             "role": "assistant",
-            "model": req.get("model", "anthropic/claude-haiku-4.5"),
+            "model": req.get("model", "anthropic/claude-haiku-5.5"),
             "content": [{"type": "text", "text": json.dumps(reply)}],
             "stop_reason": "end_turn",
             "usage": {"input_tokens": 100, "output_tokens": 40},
@@ -275,7 +275,7 @@ PY
   game_env+=(
     --add-host=host.docker.internal:host-gateway
     -e "COWORLD_LLM_ENDPOINT=http://host.docker.internal:${stub_port}"
-    -e "COWORLD_LLM_MODEL=anthropic/claude-haiku-4.5"
+    -e "COWORLD_LLM_MODEL=anthropic/claude-haiku-5.5"
   )
   echo "started local CI LLM stub on port ${stub_port}"
 fi
