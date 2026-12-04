@@ -81,6 +81,8 @@ proc requestFor*(
     headers["x-api-key"] = client.apiKey
     result.url = AnthropicUrl
   result.headers = headers
+  if client.model == "anthropic/claude-haiku-5.5":
+    body["thinking"] = %*{"type": "disabled"}
   result.body = $body
 
 proc textOf*(
