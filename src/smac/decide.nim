@@ -456,7 +456,7 @@ proc turn*(
           "the JSON object described above, starting with '{', with exactly " &
           "one \"cogs\" entry — your own unit.")
       let request = engine.client.requestFor(
-        systemPrompt(engine.promptSelection), userMessage(engine.seats[seat].prompt, user), seat)
+        systemPrompt(engine.promptSelection), userMessage(engine.seats[seat].prompt, user), seat, sim.cogAlias(seat))
       batch.post(request.url, request.headers, request.body, $seat)
     let started = getMonoTime()
     let responses = engine.client.curl.makeRequests(
