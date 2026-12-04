@@ -61,7 +61,7 @@ proc newLlmClient*(config: GameConfig): LlmClient =
     stderr.writeLine "smac llm: no endpoint or credentials — the LLM provider is unavailable"
 
 proc requestFor*(
-  client: LlmClient, system, user: string, slot: int
+  client: LlmClient, system, user: string, slot: int, unitId: string
 ): tuple[url: string, headers: HttpHeaders, body: string] =
   ## One Messages-API request, shaped for whichever transport is live.
   var body = %*{
@@ -81,6 +81,17 @@ proc requestFor*(
     headers["x-api-key"] = client.apiKey
     result.url = AnthropicUrl
   result.headers = headers
+  if client.model == "anthropic/claude-haiku-5.5":
+    body["thinking"] = %*{"type": "disabled"}
+    let point = %*{"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+    let cog = %*{"type": "object", "additionalProperties": false, "required": ["id", "intent", "target"],
+      "properties": {"id": {"type": "string", "enum": [unitId]}, "intent": {"type": "string",
+        "enum": ["focus", "attack_move", "kite", "hold", "screen", "retreat", "regroup"]},
+        "target": point, "target_id": {"type": ["integer", "null"]}, "face": point, "say": {"type": "string"}}}
+    body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
+      "type": "object", "additionalProperties": false, "required": ["cogs"],
+      "properties": {"cogs": {"type": "array", "minItems": 1, "maxItems": 1, "items": cog},
+        "note": {"type": "string"}}}}}
   result.body = $body
 
 proc textOf*(
